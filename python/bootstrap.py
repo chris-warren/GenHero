@@ -1,7 +1,9 @@
-"""Self-healing environment setup for GenHero's chart generator.
+"""
+Environment setup for GenHero chart generator interface.
 
-Standard library only: this runs under whatever system Python launched us,
-before any third-party package is installed.
+This script runs automatically before generating a chart, can be forced with:
+
+    python genhero_chart.py --setup-only
 
 ensure() makes sure that:
   1. the audio2chart source exists at python/audio2chart (pinned commit),
@@ -9,8 +11,6 @@ ensure() makes sure that:
   3. requirements.txt is installed into it (re-installed when the file changes).
 """
 
-import hashlib
-import json
 import shutil
 import subprocess
 import sys
@@ -26,21 +26,11 @@ VENV_DIR = ROOT / ".venv"
 REQUIREMENTS = ROOT / "requirements.txt"
 STAMP = VENV_DIR / "genhero_installed.txt"
 
-# Pinned upstream commit so upstream changes can't silently break us.
+# Pinned commit to ensure compatability
 A2C_REPO = "3podi/audio2chart"
 A2C_COMMIT = "b6abaafecd3d39a11793ca64538431263dcd99ad"
 
 MIN_PYTHON = (3, 10)
-
-
-def emit(obj):
-    """Write one protocol message (JSON line) to stdout."""
-    sys.stdout.write(json.dumps(obj) + "\n")
-    sys.stdout.flush()
-
-
-def setup_status(detail):
-    emit({"type": "status", "stage": "setup", "detail": detail})
 
 
 def venv_python():
@@ -56,10 +46,9 @@ def in_venv():
 def _ensure_audio2chart():
     if (A2C_DIR / "inference" / "engine.py").is_file():
         return
-    setup_status("Downloading audio2chart")
+    print("Downloading audio2chart", flush=True)
     url = f"https://github.com/{A2C_REPO}/archive/{A2C_COMMIT}.zip"
-    # Extract into a temp dir next to the target, then rename, so an interrupted
-    # download never leaves a half-populated audio2chart folder behind.
+    # Extract into a temp dir to guard against using half populated download
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".a2c-") as tmp:
         tmp = Path(tmp)
         zip_path = tmp / "a2c.zip"
@@ -67,7 +56,7 @@ def _ensure_audio2chart():
             shutil.copyfileobj(resp, f)
         with zipfile.ZipFile(zip_path) as zf:
             zf.extractall(tmp / "x")
-        (extracted,) = list((tmp / "x").iterdir())  # audio2chart-<sha>/
+        extracted = list((tmp / "x").iterdir())[0]  # audio2chart-<sha>/
         if A2C_DIR.exists():
             shutil.rmtree(A2C_DIR)  # stale/partial copy
         extracted.rename(A2C_DIR)
@@ -76,24 +65,24 @@ def _ensure_audio2chart():
 def _ensure_venv():
     if venv_python().is_file():
         return
-    setup_status("Creating Python virtual environment")
+    print("Creating Python virtual environment", flush=True)
     if VENV_DIR.exists():
         shutil.rmtree(VENV_DIR)  # broken venv
     venv.create(VENV_DIR, with_pip=True)
 
 
 def _ensure_packages():
-    want = hashlib.sha256(REQUIREMENTS.read_bytes()).hexdigest()
-    if STAMP.is_file() and STAMP.read_text().strip() == want:
+    # Skip if these requirements are already installed
+    requirements = REQUIREMENTS.read_text()
+    if STAMP.is_file() and STAMP.read_text() == requirements:
         return
-    setup_status("Installing Python packages (first run can take several minutes)")
-    # pip's chatter goes to stderr so stdout stays pure protocol.
+    print("Installing Python packages (first run can take several minutes)", flush=True)
     subprocess.run(
         [str(venv_python()), "-m", "pip", "install", "--disable-pip-version-check",
          "-r", str(REQUIREMENTS)],
-        stdout=sys.stderr, check=True,
+        check=True,
     )
-    STAMP.write_text(want)
+    STAMP.write_text(requirements)
 
 
 def ensure():
