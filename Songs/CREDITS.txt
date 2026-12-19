@@ -1,0 +1,11 @@
+Songs included with GenHero
+
+"My Philosopher's Bed" by Neil Fernandes
+Source: https://freemusicarchive.org/music/neil-fernandes/signed-and-sealed/my-philosophers-bed/
+License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Changes: trimmed to the first 60 seconds. The included chart in GeneratedCharts/ was generated from this trimmed song by GenHero.
+
+"Full Stop" by Mr Smith
+Source: https://freemusicarchive.org/music/mr-smith/synchromatic/full-stop/
+License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Changes: trimmed to the first 60 seconds. The included charts in GeneratedCharts/ were generated from this trimmed song by GenHero.

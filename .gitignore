@@ -1,9 +1,13 @@
-python/.venv/
-python/audio2chart/
-python/.a2c-*/
 __pycache__/
-/GeneratedCharts/
-/Songs/
+# Ignore all songs and charts except the included demo songs, their charts and the song credits
+/GeneratedCharts/*
+!/GeneratedCharts/Neil Fernandes - My Philosopher_s Bed_trimmed (easy) (t0.8 rp2.0 rw4.0)/
+!/GeneratedCharts/Mr Smith - Full Stop_trimmed (no_vocals_no_drums) (expert) (t0.8 rp2.0 rw4.0)/
+!/GeneratedCharts/Mr Smith - Full Stop_trimmed (no_vocals_no_drums) (easy) (t0.8 rp2.0 rw4.0)/
+/Songs/*
+!/Songs/Neil Fernandes - My Philosopher's Bed_trimmed.mp3
+!/Songs/Mr Smith - Full Stop_trimmed.mp3
+!/Songs/CREDITS.txt
 
 
 
